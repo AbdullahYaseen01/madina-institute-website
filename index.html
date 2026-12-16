@@ -721,7 +721,7 @@ html{scroll-padding-top:96px}
 
 /* Ask Madina panel — client UI */
 .ask-fab{border:1px solid rgba(255,255,255,.18);cursor:pointer}
-.ask-panel{width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 112px));display:flex;flex-direction:column;gap:12px;padding:14px 12px 12px;border-radius:22px;background:#EAF4FE;border:1px solid #D9E6F7;box-shadow:0 24px 50px -24px rgba(9,33,69,.45);overflow:hidden}
+.ask-panel{width:min(480px,calc(100vw - 24px));height:min(680px,calc(100dvh - 120px));display:flex;flex-direction:column;gap:12px;padding:18px 16px 16px;border-radius:22px;background:#EAF4FE;border:1px solid #D9E6F7;box-shadow:0 24px 50px -24px rgba(9,33,69,.45);overflow:hidden}
 .ask-panel[hidden]{display:none!important}
 .ask-log{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:120px;flex:1;padding:2px}
 .ask-msg-user{align-self:flex-end;max-width:88%;background:#1857A7;color:#fff;border-radius:18px;padding:12px 16px;font:600 1rem/1.35 var(--sans)}
@@ -738,7 +738,7 @@ html{scroll-padding-top:96px}
 .ask-send .icon{width:18px;height:18px;stroke:#fff}
 @media(max-width:760px){
  .ask-fab-wrap{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));align-items:flex-end}
- .ask-panel{width:100%;align-self:stretch;max-height:min(72dvh,540px);border-radius:18px}
+ .ask-panel{width:100%;align-self:stretch;height:min(78dvh,640px);border-radius:18px;padding:14px 12px 12px}
  .ask-msg-user,.ask-msg-bot{font-size:.98rem}
 }
 
