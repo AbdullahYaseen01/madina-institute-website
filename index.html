@@ -1238,7 +1238,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const close = document.getElementById('ask-bubble-close');
   let dismissed = false;
   try { dismissed = sessionStorage.getItem('askBubbleDismissed') === '1'; } catch (e) {}
-  if (bubble && !dismissed) setTimeout(() => { bubble.hidden = false; setTimeout(() => { bubble.hidden = true; }, 12000); }, 2500);
+  if (bubble && !dismissed) setTimeout(() => {
+    const panel = document.getElementById('ask-panel');
+    if (panel && !panel.hidden) return;
+    bubble.hidden = false; setTimeout(() => { bubble.hidden = true; }, 12000);
+  }, 2500);
   if (close) close.addEventListener('click', () => {
     bubble.hidden = true;
     try { sessionStorage.setItem('askBubbleDismissed', '1'); } catch (e) {}
