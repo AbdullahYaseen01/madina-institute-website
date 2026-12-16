@@ -866,15 +866,15 @@ html{scroll-padding-top:96px}
 @media (max-width:640px){.ask-panel{padding:0}.ask-head{padding:14px}}
 @media (prefers-reduced-motion:reduce){.ask-panel,.ask-msg,.ask-typing span{animation:none}}
 /* 8. Navbar: Bold Blue */
-.bluehour .site-header,.bluehour .site-header.is-scrolled{background:#f2f7fd;border-bottom:0;box-shadow:none;padding:12px 0}
-.site-header .mainbar,.site-header.is-scrolled .mainbar{position:relative;min-height:78px;gap:clamp(10px,1.4vw,22px);padding:0 14px 0 0;border-radius:22px;color:#fff;
+.bluehour .site-header,.bluehour .site-header.is-scrolled{background:#063a8a;border-bottom:0;box-shadow:0 10px 30px -18px rgba(4,35,90,.7);padding:0}
+.site-header .mainbar,.site-header.is-scrolled .mainbar{position:relative;width:100%;max-width:none;margin:0;min-height:82px;gap:clamp(10px,1.4vw,22px);padding:0 var(--inset) 0 0;border-radius:0;color:#fff;
  background:radial-gradient(120% 140% at 30% 0%,rgba(54,159,240,.28),transparent 55%),linear-gradient(100deg,#0b55c2 0%,#0848a8 40%,#063a8a 70%,#042a63 100%);
  box-shadow:0 18px 40px -22px rgba(4,35,90,.75)}
 .site-header .mainbar:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.08;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M28 6 34 22 50 28 34 34 28 50 22 34 6 28 22 22Z'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");
  -webkit-mask-image:linear-gradient(90deg,transparent 18%,#000 45%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent 18%,#000 45%,#000 75%,transparent)}
 .site-header .mainbar>*:not(.desktop-nav){position:relative}
-.bluehour .site-header .brand{align-self:stretch;display:flex;align-items:center;padding:12px 18px 12px clamp(18px,2vw,30px);margin-right:clamp(30px,3vw,48px);background:#fff;border-radius:22px 0 0 22px;z-index:1}
+.bluehour .site-header .brand{align-self:stretch;display:flex;align-items:center;padding:12px 18px 12px var(--inset);margin-right:clamp(30px,3vw,48px);background:#fff;border-radius:0;z-index:1}
 .bluehour .site-header .brand:after{content:"";position:absolute;top:0;bottom:0;right:-44px;width:70px;background:#fff;transform:skewX(-22deg);transform-origin:top;border-radius:0 0 30px 0;z-index:-1}
 .site-header .brand:hover{transform:none}
 .bluehour .site-header .brand{--mark:52px}
@@ -894,16 +894,16 @@ html{scroll-padding-top:96px}
  .site-header .nav-link[aria-current]{color:#fff;background:#369ff0;box-shadow:0 8px 18px -10px rgba(54,159,240,.9)}
 }
 @media(max-width:1000px){
- .bluehour .site-header,.bluehour .site-header.is-scrolled{padding:10px 0}
- .site-header .mainbar,.site-header.is-scrolled .mainbar{min-height:68px;padding-right:10px;border-radius:18px}
- .bluehour .site-header .brand{border-radius:18px 0 0 18px;margin-right:auto;padding-right:8px}
+ .bluehour .site-header,.bluehour .site-header.is-scrolled{padding:0}
+ .site-header .mainbar,.site-header.is-scrolled .mainbar{min-height:68px}
+ .bluehour .site-header .brand{margin-right:auto;padding-right:8px}
  .bluehour .site-header .brand:after{right:-36px;width:56px;border-radius:0 0 24px 0}
  .bluehour .site-header .brand{--mark:42px}
- .site-header .desktop-nav,.site-header .desktop-nav.is-open{position:absolute;left:0;right:0;top:calc(100% + 8px);border-radius:18px;border-top:0;padding:12px 14px 16px}
+ .site-header .desktop-nav,.site-header .desktop-nav.is-open{position:absolute;left:0;right:0;top:100%;border-radius:0 0 18px 18px;border-top:0;padding:12px var(--inset) 16px}
  .site-header .search-open{width:42px;height:42px}
 }
 @media(max-width:400px){
- .bluehour .site-header .brand{--mark:34px;padding-left:12px}
+ .bluehour .site-header .brand{--mark:34px}
  .bluehour .site-header .brand:after{right:-26px;width:40px}
  .bluehour .site-header .donate{padding:10px 14px}
  .site-header .search-open{width:38px;height:38px}
@@ -915,14 +915,15 @@ html{scroll-padding-top:96px}
  .bluehour .site-header .brand{margin-right:36px;padding-right:6px}
 }
 /* 9. Prayer times: Blue Ribbon */
-.bluehour .schedule-band{background:#f2f7fd;border-top:0;padding:clamp(18px,2.4vw,30px) 0 0;color:#fff}
-.bluehour .prayer-panel{position:relative;isolation:isolate;overflow:hidden;padding:20px clamp(18px,2.2vw,34px);border-radius:24px;gap:clamp(14px,1.8vw,30px);
+.bluehour .schedule-band{position:relative;isolation:isolate;overflow:hidden;border-top:0;padding:0;color:#fff;
+ background:radial-gradient(60% 180% at 0% 0%,rgba(54,159,240,.45),transparent 55%),linear-gradient(100deg,#0d63c9 0%,#0a4fae 38%,#073d8c 70%,#052a63 100%)}
+.bluehour .prayer-panel{position:relative;padding:22px 0;border-radius:0;gap:clamp(14px,1.8vw,30px);
  background:radial-gradient(90% 160% at 0% 0%,rgba(54,159,240,.45),transparent 50%),linear-gradient(100deg,#0d63c9 0%,#0a4fae 38%,#073d8c 70%,#052a63 100%);
- box-shadow:0 26px 50px -26px rgba(5,42,99,.8)}
-.bluehour .prayer-panel:before,.bluehour .prayer-panel:after{content:"";position:absolute;top:0;bottom:0;width:140px;z-index:-1;opacity:.13;pointer-events:none;
+ background:none!important;box-shadow:none}
+.bluehour .schedule-band:before,.bluehour .schedule-band:after{content:"";position:absolute;top:0;bottom:0;width:220px;z-index:-1;opacity:.13;pointer-events:none;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M24 4 30 18 44 24 30 30 24 44 18 30 4 24 18 18Z'/%3E%3Crect x='14' y='14' width='20' height='20' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E")}
-.bluehour .prayer-panel:before{left:0;-webkit-mask-image:linear-gradient(90deg,#000,transparent);mask-image:linear-gradient(90deg,#000,transparent)}
-.bluehour .prayer-panel:after{right:0;-webkit-mask-image:linear-gradient(270deg,#000,transparent);mask-image:linear-gradient(270deg,#000,transparent)}
+.bluehour .schedule-band:before{left:0;-webkit-mask-image:linear-gradient(90deg,#000,transparent);mask-image:linear-gradient(90deg,#000,transparent)}
+.bluehour .schedule-band:after{right:0;-webkit-mask-image:linear-gradient(270deg,#000,transparent);mask-image:linear-gradient(270deg,#000,transparent)}
 .bluehour .prayer-top{padding-right:clamp(14px,1.8vw,30px);border-right:1px solid rgba(255,255,255,.25);align-self:stretch}
 .bluehour .prayer-title{gap:14px}
 .bluehour .prayer-mark{width:46px;height:40px;color:#fff}
@@ -955,7 +956,7 @@ html{scroll-padding-top:96px}
  .bluehour .prayer-time dt{font-size:.9rem}
 }
 @media(max-width:760px){
- .bluehour .prayer-panel{padding:18px 16px;border-radius:20px}
+ .bluehour .prayer-panel{padding:18px 0}
  .bluehour .prayer-top{border-right:0;padding-right:0}
  .bluehour .prayer-mark{display:block;width:34px;height:30px}
  .bluehour .prayer-top .sample{margin-top:0}
