@@ -154,8 +154,15 @@ document.addEventListener('DOMContentLoaded', () => {
     list.addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) select(t); });
     list.addEventListener('keydown', e => {
       const i = tabs.indexOf(document.activeElement); if (i < 0) return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; select(n); n.focus(); }
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (step) { e.preventDefault(); const n = tabs[(i + step + tabs.length) % tabs.length]; select(n); n.focus(); }
     });
+  });
+
+  // Week at a glance: highlight today's column.
+  $$('[data-week]').forEach(w => {
+    const d = w.children[new Date().getDay()]; if (!d) return;
+    d.classList.add('today'); $('h3', d).insertAdjacentHTML('beforeend', ' · Today');
   });
 
   // Forms that send through the visitor's email app to the office (no data is stored on the site).
