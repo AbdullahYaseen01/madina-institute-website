@@ -382,3 +382,101 @@ function initMusalla() {
   });
   update();
 }
+
+// Khutbahs & lectures: one shared audio player, library filters, resume position per recording.
+document.addEventListener('DOMContentLoaded', () => {
+  const bar = $('#aplayer'); if (!bar) return;
+  const aud = $('#aud'); const all = $$('.lec', $('#lec-list'));
+  // Rows marked data-ext open on their source site; the rest stream here.
+  const rows = all.filter(r => !r.dataset.ext);
+  const range = $('#ap-range'); const speeds = [1, 1.25, 1.5, 2];
+  const KEY = 'madina.lectures.pos';
+  let cur = null; let pos = {};
+  try { pos = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
+  const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
+  const parse = t => t.split(':').reduce((a, n) => a * 60 + Number(n), 0);
+  const save = () => { if (!cur) return; pos[cur.dataset.id] = Math.floor(aud.currentTime); try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (_) {} };
+  const paintRow = (row, t) => { const d = (row === cur && aud.duration) || parse($('.lec-dur', row).textContent); $('.lec-bar i', row).style.width = Math.min(100, (t / d) * 100) + '%'; };
+  rows.forEach(r => { if (pos[r.dataset.id]) paintRow(r, pos[r.dataset.id]); });
+
+  function setPlaying(on) {
+    bar.classList.toggle('is-playing', on);
+    rows.forEach(r => r.classList.toggle('is-playing', on && r === cur));
+    $$('[data-play]').forEach(b => { const live = on && cur && b.dataset.play === cur.dataset.id; b.setAttribute('aria-label', (live ? 'Pause ' : 'Play ') + $('.lec-tx b', $('.lec[data-id="' + b.dataset.play + '"]')).textContent); });
+    rows.forEach(r => $('.lec-play', r).setAttribute('aria-label', (on && r === cur ? 'Pause ' : 'Play ') + $('.lec-tx b', r).textContent));
+    $('#ap-toggle').setAttribute('aria-label', on ? 'Pause' : 'Play');
+  }
+  function load(row) {
+    if (cur) save();
+    cur = row; rows.forEach(r => r.classList.toggle('is-current', r === row));
+    const title = $('.lec-tx b', row).textContent;
+    const who = $('.lec-tx small', row).textContent.split(' · ')[0];
+    $('#ap-title').textContent = title; $('#ap-who').textContent = who + ' · via ' + row.dataset.via;
+    $('#ap-img').src = $('.lec-av', row).getAttribute('src');
+    $('#ap-src').href = row.dataset.page; $('#ap-err-link').href = row.dataset.page; $('#ap-err').hidden = true;
+    $('#ap-dur').textContent = $('.lec-dur', row).textContent; $('#ap-cur').textContent = fmt(pos[row.dataset.id]); range.value = 0;
+    aud.src = row.dataset.src; aud.playbackRate = Number($('#ap-speed').dataset.rate || 1);
+    const start = pos[row.dataset.id] || 0;
+    if (start) aud.addEventListener('loadedmetadata', () => { if (start < aud.duration - 5) aud.currentTime = start; }, { once: true });
+    bar.hidden = false; document.body.classList.add('has-player');
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: who, album: 'Madina Institute', artwork: [{ src: location.origin + $('.lec-av', row).getAttribute('src'), sizes: '400x400', type: 'image/webp' }] });
+  }
+  function play(id) {
+    const row = rows.find(r => r.dataset.id === id); if (!row) return;
+    if (row === cur) { aud.paused ? aud.play().catch(fail) : aud.pause(); return; }
+    load(row); aud.play().catch(fail);
+  }
+  function fail(e) { if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') { setPlaying(false); return; } $('#ap-err').hidden = false; setPlaying(false); }
+
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-play]'); if (p) { play(p.dataset.play); return; }
+    const r = e.target.closest('button.lec-play'); if (r) play(r.closest('.lec').dataset.id);
+  });
+  $('#ap-toggle').addEventListener('click', () => { if (cur) play(cur.dataset.id); });
+  $('#ap-back').addEventListener('click', () => { aud.currentTime = Math.max(0, aud.currentTime - 15); });
+  $('#ap-fwd').addEventListener('click', () => { aud.currentTime = Math.min(aud.duration || 0, aud.currentTime + 30); });
+  $('#ap-speed').addEventListener('click', e => { const b = e.currentTarget; const r = speeds[(speeds.indexOf(Number(b.dataset.rate || 1)) + 1) % speeds.length]; b.dataset.rate = r; b.textContent = r + '×'; aud.playbackRate = r; });
+  $('#ap-close').addEventListener('click', () => { save(); aud.pause(); bar.hidden = true; document.body.classList.remove('has-player'); });
+  range.addEventListener('input', () => { if (aud.duration) aud.currentTime = (range.value / 1000) * aud.duration; });
+  aud.addEventListener('play', () => setPlaying(true));
+  aud.addEventListener('pause', () => { setPlaying(false); save(); });
+  // 'pause' fires before 'ended' and saves the end position, so reset it here.
+  aud.addEventListener('ended', () => { pos[cur.dataset.id] = 0; try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (_) {} });
+  aud.addEventListener('error', () => { if (aud.getAttribute('src')) fail(); });
+  aud.addEventListener('loadedmetadata', () => { $('#ap-dur').textContent = fmt(aud.duration); });
+  let last = 0;
+  aud.addEventListener('timeupdate', () => {
+    const t = aud.currentTime; $('#ap-cur').textContent = fmt(t);
+    if (aud.duration) range.value = Math.round((t / aud.duration) * 1000);
+    if (cur) paintRow(cur, t);
+    if (Math.abs(t - last) > 5) { last = t; save(); }
+  });
+  addEventListener('pagehide', save);
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('seekbackward', () => $('#ap-back').click());
+    navigator.mediaSession.setActionHandler('seekforward', () => $('#ap-fwd').click());
+  }
+
+  // Library filters and search.
+  const f = { cat: 'all', spk: 'all', q: '' };
+  function filter() {
+    let n = 0;
+    all.forEach(r => {
+      const ok = (f.cat === 'all' || r.dataset.cat === f.cat) && (f.spk === 'all' || r.dataset.spk === f.spk) && (!f.q || r.textContent.toLowerCase().includes(f.q));
+      r.hidden = !ok; if (ok) n++;
+    });
+    $('#lec-empty').hidden = n > 0;
+  }
+  function chips(box, key) {
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      f[key] = b.dataset[key]; $$('button', box).forEach(x => x.setAttribute('aria-pressed', String(x === b))); filter();
+    });
+  }
+  chips($('#lec-cat'), 'cat'); chips($('#lec-spk'), 'spk');
+  $('#lec-q').addEventListener('input', e => { f.q = e.target.value.trim().toLowerCase(); filter(); });
+  $$('[data-spk-go]').forEach(b => b.addEventListener('click', () => {
+    $('#lec-spk [data-spk="' + b.dataset.spkGo + '"]').click();
+    $('#library').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+});
