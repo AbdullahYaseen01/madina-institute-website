@@ -57,18 +57,22 @@ document.addEventListener('DOMContentLoaded', () => {
       ['Moheb Quran Program', '/programs#moheb-quran', 'hifz tajweed memorization'],
       ['Foundational Islamic Studies', '/programs#foundational', 'seminary weekend apply curriculum fees'],
       ['Curriculum', '/programs#curriculum', 'subjects arabic leadership chaplaincy contemporary'],
-      ['Madina Mercy Food Bank', '/programs#food-bank', 'food box friday help'],
+      ['Food Bank', '/services#food-bank', 'food box friday help hamper hardship'],
+      ['Community services', '/services', 'seniors meals on wheels support help elderly'],
+      ['Madina Seniors', '/services#seniors', 'elders seniors forum wellness'],
       ['Events & calendar', '/events', 'calendar schedule upcoming'],
-      ['Khutbahs & lectures', '/events#lectures', 'jumuah live youtube video'],
+      ['Khutbahs & lectures', '/lectures', 'jumuah live youtube video audio listen'],
+      ['Ramadan', '/ramadan', 'taraweh iftar sponsor kids roll of honor'],
+      ['News & announcements', '/news', 'sunday school summer camp eid registration'],
       ['Donate', '/donate', 'give charity tax receipt'],
-      ['Qard Hasan', '/donate#qard-hasan', 'loan property campaign'],
+      ['Qard Hasan', '/qard-hasan', 'loan property campaign ansar club building'],
       ['Zakat calculator', '/donate#zakat', 'zakat nisab calculate'],
       ['Sponsor a Musalla', '/musalla', 'prayer mat sadaqah jariyah dedicate'],
       ['Volunteer', '/volunteer', 'help serve sign up'],
       ['Job board', '/volunteer#jobs', 'careers work hiring'],
       ['Contact & directions', '/contact', 'address phone email map oakville'],
       ['Ask the Imam', '/contact#ask', 'question guidance'],
-      ['Prayer times', SITE.prayerUrl, 'salah fajr dhuhr asr maghrib isha jummah']
+      ['Prayer times', '/prayer-times', 'salah fajr dhuhr asr maghrib isha jummah qibla timetable']
     ];
     function render() {
       const term = input.value.trim().toLowerCase();
@@ -93,11 +97,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const replies = [
       [/musalla|mat|sponsor/i, '<p>You can choose your own Musalla in the prayer hall and sponsor it for $250 a month.</p><a href="/musalla">Sponsor a Musalla →</a>'],
       [/zakat/i, '<p>Our Zakat calculator works out what you owe and lets you pay it securely.</p><a href="/donate#zakat">Zakat calculator →</a>'],
-      [/donat|qard|give|charit/i, '<p>Donations are tax deductible. You can also offer a Qard Hasan (minimum $50k) toward owning our Oakville home.</p><a href="/donate">Ways to give →</a>'],
+      [/qard|loan|property|building/i, '<p>Help us move from leasing to owning our Oakville home: $4.4M to go. A Qard Hasan starts at $50k and is repaid within 3 years.</p><a href="/qard-hasan">Qard Hasan →</a>'],
+      [/ramadan|taraweh|tarawih|iftar/i, '<p>In Ramadan we pray Taraweh every night at 9 PM with a Qari from Madina Munawara, and hold family and kids’ iftars.</p><a href="/ramadan">Ramadan at Madina →</a>'],
+      [/senior|elder/i, '<p>Madina Seniors offers social gatherings, health seminars, spiritual sessions and Halal Meals on Wheels.</p><a href="/services#seniors">Madina Seniors →</a>'],
+      [/donat|give|charit/i, '<p>Donations are tax deductible. You can also offer a Qard Hasan (minimum $50k) toward owning our Oakville home.</p><a href="/donate">Ways to give →</a>'],
       [/volunt|help out|job|career/i, '<p>We welcome volunteers of all ages for events, the food bank, programs and admin.</p><a href="/volunteer">Volunteer with us →</a>'],
-      [/food/i, '<p>The Madina Mercy Food Bank gives food boxes every Friday from 4:00 PM at 520 Speers Rd.</p><a href="/programs#food-bank">Food Bank →</a>'],
+      [/food/i, '<p>The Madina Mercy Food Bank gives food boxes every Friday from 4:00 PM at 520 Speers Rd, with drop-off for seniors.</p><a href="/services#food-bank">Food Bank →</a>'],
       [/contact|call|email|visit|address|oakville|where/i, '<p>We are at 520 Speers Rd, Oakville, ON L6K 2G3. Call +1 647-535-0896 or email info@madinainstitute.ca.</p><a href="/contact">Contact &amp; directions →</a>'],
-      [/prayer|salah|fajr|dhuhr|asr|maghrib|isha|jumm?ah/i, '<p>Daily prayer and Jummah times are published on our prayer times page.</p><a href="' + SITE.prayerUrl + '" target="_blank" rel="noopener">Prayer times →</a>'],
+      [/prayer|salah|fajr|dhuhr|asr|maghrib|isha|jumm?ah/i, '<p>Today’s prayer times, the monthly timetable and the Qibla direction are on our prayer times page.</p><a href="/prayer-times">Prayer times →</a>'],
       [/imam|question|fatwa|advice/i, '<p>You can send a private question to our Imam.</p><a href="/contact#ask">Ask the Imam →</a>'],
       [/program|school|quran|class|learn|study|seerah/i, '<p>We run Sunday School, the Moheb Quran Program, Quran Academy, Foundational Islamic Studies, Seerah classes and more.</p><a href="/programs">Our programs →</a>'],
       [/event|lecture|khutbah|calendar|live/i, '<p>See this month’s calendar and watch Jumu’ah and lectures on our YouTube channel.</p><a href="/events">Events &amp; lectures →</a>'],
@@ -479,4 +486,195 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#lec-spk [data-spk="' + b.dataset.spkGo + '"]').click();
     $('#library').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
+});
+
+// Prayer time calculation (ISNA angles, Fajr and Isha at 15°) after the PrayTimes.org method.
+// Returns UTC hours for one date; callers format them in the masjid's time zone.
+const PT = (() => {
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+  function sun(jd) {
+    const D = jd - 2451545, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+    const L = fix(q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g)), 360), e = 23.439 - 0.00000036 * D;
+    const RA = fix(deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15, 24);
+    return { dec: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L)))), eqt: q / 15 - RA };
+  }
+  function times(y, m, d, lat, lng, asrFactor = 1) {
+    const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+    const jd0 = d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045 - 0.5;
+    const noon = t => 12 - sun(jd0 + t / 24).eqt;
+    const ha = (angle, t, dir) => {
+      const s = sun(jd0 + t / 24), p = rad(lat), dd = rad(s.dec);
+      const h = deg(Math.acos((-Math.sin(rad(angle)) - Math.sin(p) * Math.sin(dd)) / (Math.cos(p) * Math.cos(dd)))) / 15;
+      return noon(t) + dir * h;
+    };
+    const asr = t => {
+      const s = sun(jd0 + t / 24), p = rad(lat), dd = rad(s.dec);
+      const ang = -deg(Math.atan(1 / (asrFactor + Math.tan(Math.abs(p - dd)))));
+      return ha(ang, t, 1);
+    };
+    // Start from rough times (local solar hours) and refine twice.
+    let t = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18 };
+    for (let i = 0; i < 2; i++) {
+      t = { fajr: ha(15, t.fajr, -1), sunrise: ha(0.833, t.sunrise, -1), dhuhr: noon(t.dhuhr), asr: asr(t.asr), maghrib: ha(0.833, t.maghrib, 1), isha: ha(15, t.isha, 1) };
+    }
+    const out = {};
+    for (const k in t) out[k] = t[k] - lng / 15; // local solar hours to UTC hours
+    return out;
+  }
+  // Great-circle bearing to the Ka'bah, degrees clockwise from true north.
+  function qibla(lat, lng) {
+    const k = [rad(21.4225), rad(39.8262)], p = rad(lat), dl = k[1] - rad(lng);
+    return fix(deg(Math.atan2(Math.sin(dl), Math.cos(p) * Math.tan(k[0]) - Math.sin(p) * Math.cos(dl))), 360);
+  }
+  return { times, qibla };
+})();
+if (typeof module !== 'undefined') module.exports = PT;
+
+// Prayer times, Ramadan, Qard Hasan and News pages.
+const MASJID = { lat: 43.43599, lng: -79.69936, tz: 'America/Toronto' };
+const tzParts = (date, opts = {}) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: MASJID.tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', ...opts }).formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, Number(p.value)]));
+// The instant when the masjid's clock shows y-m-d hh:mm.
+function masjidTime(y, m, d, hh = 0, mm = 0) {
+  const guess = Date.UTC(y, m - 1, d, hh, mm); const p = tzParts(new Date(guess));
+  return new Date(guess - (Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - guess));
+}
+const addDays = (y, m, d, n) => { const t = new Date(Date.UTC(y, m - 1, d + n)); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
+const hijri = (date, opts) => { try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: MASJID.tz, ...opts }).format(date); } catch (_) { return ''; } };
+const hijriParts = date => { try { return Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: MASJID.tz, day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, parseInt(p.value, 10)])); } catch (_) { return null; } };
+const span = ms => { const m = Math.max(1, Math.round(ms / 60000)); const h = Math.floor(m / 60); return h ? h + 'h ' + (m % 60) + 'm' : m + ' min'; };
+
+document.addEventListener('DOMContentLoaded', () => {
+  const cards = $('#pt-cards'); if (!cards) return;
+  const NAMES = [['fajr', 'Fajr', 'الفجر'], ['sunrise', 'Sunrise', 'الشروق'], ['dhuhr', 'Dhuhr', 'الظهر'], ['asr', 'Asr', 'العصر'], ['maghrib', 'Maghrib', 'المغرب'], ['isha', 'Isha', 'العشاء']];
+  const clock = new Intl.DateTimeFormat('en-CA', { timeZone: MASJID.tz, hour: 'numeric', minute: '2-digit', hour12: true });
+  const fmt = d => clock.format(d).replace(/\s?([ap])\.?m\.?/i, (_, x) => ' ' + x.toUpperCase() + 'M');
+  let asr = 1; try { asr = Number(localStorage.getItem('madina.asr')) || 1; } catch (_) {}
+  let offset = 0, month = 0;
+  const today = () => { const p = tzParts(new Date()); return [p.year, p.month, p.day]; };
+  function day(y, m, d) {
+    const t = PT.times(y, m, d, MASJID.lat, MASJID.lng, asr); const base = Date.UTC(y, m - 1, d);
+    return Object.fromEntries(NAMES.map(([k]) => [k, new Date(base + Math.round(t[k] * 60) * 60000)]));
+  }
+  function nextPrayer(now) {
+    const [y, m, d] = today();
+    for (const [yy, mm, dd] of [[y, m, d], addDays(y, m, d, 1)]) {
+      const t = day(yy, mm, dd);
+      const k = NAMES.find(([key]) => key !== 'sunrise' && t[key] > now);
+      if (k) return { key: k[0], name: k[1], at: t[k[0]] };
+    }
+  }
+  function renderDay() {
+    const now = new Date(); const [y, m, d] = addDays(...today(), offset); const t = day(y, m, d);
+    const noon = masjidTime(y, m, d, 12); const friday = noon.getUTCDay() === 5;
+    const nx = nextPrayer(now);
+    $('#pt-day').textContent = offset === 0 ? 'Today in Oakville' : offset === 1 ? 'Tomorrow in Oakville' : offset === -1 ? 'Yesterday in Oakville' : new Intl.DateTimeFormat('en-CA', { timeZone: MASJID.tz, weekday: 'long' }).format(noon);
+    $('#pt-date').textContent = new Intl.DateTimeFormat('en-CA', { timeZone: MASJID.tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(noon) + ' · ' + hijri(noon, { day: 'numeric', month: 'long', year: 'numeric' });
+    cards.replaceChildren(...NAMES.map(([k, en, ar]) => {
+      const li = document.createElement('li'); const isNext = nx && nx.key === k && +nx.at === +t[k];
+      li.className = (k === 'sunrise' ? 'sun ' : '') + (isNext ? 'next' : offset === 0 && t[k] < now ? 'past' : '');
+      const label = k === 'dhuhr' && friday ? 'Dhuhr · Jumu’ah' : en;
+      li.innerHTML = '<small></small><b></b><span></span>';
+      li.children[0].textContent = label; li.children[1].textContent = fmt(t[k]);
+      li.children[2].textContent = isNext ? 'Next · in ' + span(t[k] - now) : ar;
+      if (k !== 'sunrise') li.children[2].lang = isNext ? 'en' : 'ar';
+      return li;
+    }));
+    $('#pt-reset').disabled = offset === 0;
+  }
+  function renderRibbon() {
+    const now = new Date(); const nx = nextPrayer(now);
+    if (nx) { $('#pt-next-name').textContent = nx.name + ' ' + fmt(nx.at); $('#pt-next-in').textContent = 'Next prayer, in ' + span(nx.at - now); }
+    $('#pt-hijri').textContent = hijri(now, { day: 'numeric', month: 'long' }) || '—';
+  }
+  function renderMonth() {
+    const [ty, tm, td] = today(); let y = ty, m = tm + month; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; }
+    $('#pt-mname').textContent = new Intl.DateTimeFormat('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15)));
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate(); const wd = new Intl.DateTimeFormat('en-CA', { weekday: 'short', timeZone: 'UTC' });
+    const rows = [];
+    for (let d = 1; d <= days; d++) {
+      const t = day(y, m, d); const tr = document.createElement('tr'); const date = new Date(Date.UTC(y, m - 1, d, 12));
+      if (y === ty && m === tm && d === td) tr.className = 'today'; else if (date.getUTCDay() === 5) tr.className = 'fri';
+      tr.innerHTML = '<td>' + d + '<small>' + wd.format(date) + '</small></td>' + NAMES.map(([k]) => '<td>' + fmt(t[k]) + '</td>').join('');
+      rows.push(tr);
+    }
+    $('#pt-table tbody').replaceChildren(...rows);
+  }
+  const all = () => { renderDay(); renderRibbon(); renderMonth(); };
+  $$('#pt-asr button').forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.asr) === asr)); b.addEventListener('click', () => {
+    asr = Number(b.dataset.asr); $$('#pt-asr button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    try { localStorage.setItem('madina.asr', asr); } catch (_) {} all();
+  }); });
+  $('#pt-prev').addEventListener('click', () => { offset--; renderDay(); });
+  $('#pt-next').addEventListener('click', () => { offset++; renderDay(); });
+  $('#pt-reset').addEventListener('click', () => { offset = 0; renderDay(); });
+  $('#pt-mprev').addEventListener('click', () => { month--; renderMonth(); });
+  $('#pt-mnext').addEventListener('click', () => { month++; renderMonth(); });
+  $('#pt-print').addEventListener('click', () => print());
+  all(); setInterval(() => { renderRibbon(); if (offset === 0) renderDay(); }, 30000);
+});
+
+// Ramadan: countdown to 1 Ramadan (Umm al-Qura calendar) and the Roll of Honor search.
+document.addEventListener('DOMContentLoaded', () => {
+  const box = $('#rm-count');
+  if (box) {
+    const [y, m, d] = (() => { const p = tzParts(new Date()); return [p.year, p.month, p.day]; })();
+    let start = null, inRamadan = 0;
+    for (let i = 0; i < 400 && !start; i++) {
+      const [yy, mm, dd] = addDays(y, m, d, i); const h = hijriParts(new Date(Date.UTC(yy, mm - 1, dd, 12)));
+      if (!h) break;
+      if (i === 0 && h.month === 9) { inRamadan = h.day; start = { yy, mm, dd, h }; }
+      else if (h.month === 9 && h.day === 1) start = { yy, mm, dd, h };
+    }
+    if (start) {
+      const at = masjidTime(start.yy, start.mm, start.dd); const nice = new Intl.DateTimeFormat('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(start.yy, start.mm - 1, start.dd, 12)));
+      $('#rm-year').textContent = start.h.year;
+      if (inRamadan) {
+        $('h2', box).innerHTML = 'Ramadan Mubarak, <em>day ' + inRamadan + '</em>'; $('.rm-clock', box).hidden = true;
+        $('#rm-date').textContent = 'Taraweh tonight at 9 PM at 520 Speers Rd.';
+      } else {
+        $('#rm-date').textContent = 'Expected to begin ' + nice + ', subject to the sighting of the moon.';
+        const tick = () => { const ms = Math.max(0, at - new Date()); $('#rm-d').textContent = Math.floor(ms / 864e5); $('#rm-h').textContent = Math.floor(ms / 36e5) % 24; $('#rm-m').textContent = Math.floor(ms / 6e4) % 60; };
+        tick(); setInterval(tick, 30000);
+      }
+    } else box.hidden = true;
+  }
+  const q = $('#rm-q');
+  if (q) q.addEventListener('input', () => {
+    const term = q.value.trim().toLowerCase(); let n = 0;
+    $$('#rm-roll li').forEach(li => { const ok = !term || li.textContent.toLowerCase().includes(term); li.hidden = !ok; li.classList.toggle('hit', ok && !!term); if (ok) n++; });
+    $('#rm-empty').hidden = n > 0;
+  });
+});
+
+// Qard Hasan: how many square feet of the $5.4M, 20,000 sq ft centre a gift secures.
+document.addEventListener('DOMContentLoaded', () => {
+  const input = $('#qh-in'); if (!input) return;
+  const PER_SQFT = 5400000 / 20000, LEFT = 4400000, grid = $('#qh-grid');
+  grid.replaceChildren(...Array.from({ length: 200 }, () => document.createElement('i')));
+  const cells = $$('i', grid);
+  function update() {
+    const amt = Math.max(0, Number(input.value) || 0); const sq = amt / PER_SQFT;
+    $('#qh-sqft').textContent = sq < 10 ? sq.toFixed(1) : Math.round(sq).toLocaleString('en-CA');
+    $('#qh-line').textContent = 'Your gift of ' + money(amt) + ' covers about ' + $('#qh-sqft').textContent + ' sq ft of prayer, classroom and community space.';
+    const pct = amt / LEFT * 100;
+    $('#qh-note').textContent = 'Each square is 1 sq ft. That is ' + (pct < 0.01 && amt ? '<0.01' : pct < 1 ? pct.toFixed(2) : pct.toFixed(1)) + '% of the $4.4M still to raise.';
+    cells.forEach((c, i) => c.classList.toggle('on', i < Math.round(sq)));
+    $$('#qh-amts button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.a) === amt)));
+  }
+  $('#qh-amts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; input.value = b.dataset.a; update(); });
+  input.addEventListener('input', update); update();
+});
+
+// News: each post opens in a dialog, with a shareable #post link.
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.body.dataset.page !== 'news') return;
+  const open = id => { const d = document.getElementById('post-' + id); if (!d) return; if (!d.open) d.showModal(); history.replaceState(null, '', '#' + id); };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-post]'); if (b) open(b.dataset.post); });
+  $$('.nw-modal').forEach(d => d.addEventListener('close', () => history.replaceState(null, '', location.pathname)));
+  $$('[data-share]').forEach(b => b.addEventListener('click', async () => {
+    const url = location.origin + '/news#' + b.dataset.share; const title = $('h2', b.closest('dialog')).textContent;
+    try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Share it with family and friends.'); } } catch (_) {}
+  }));
+  const id = location.hash.slice(1); if (id) open(id);
 });
