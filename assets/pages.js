@@ -274,10 +274,6 @@ function initEvents() {
   $('#cal-next').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
   render();
 
-  const v = $('#live-video');
-  if (v) $('.play', v).addEventListener('click', () => {
-    v.insertAdjacentHTML('beforeend', '<iframe src="https://www.youtube.com/embed/live_stream?channel=UCvXifGJnPSR4rgBCZQzR2Gw&autoplay=1" title="Madina Institute live stream" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>');
-  });
 }
 
 // Donation amount picker and Zakat calculator.
@@ -393,9 +389,7 @@ function initMusalla() {
 // Khutbahs & lectures: one shared audio player, library filters, resume position per recording.
 document.addEventListener('DOMContentLoaded', () => {
   const bar = $('#aplayer'); if (!bar) return;
-  const aud = $('#aud'); const all = $$('.lec', $('#lec-list'));
-  // Rows marked data-ext open on their source site; the rest stream here.
-  const rows = all.filter(r => !r.dataset.ext);
+  const aud = $('#aud'); const rows = $$('.lec', $('#lec-list'));
   const range = $('#ap-range'); const speeds = [1, 1.25, 1.5, 2];
   const KEY = 'madina.lectures.pos';
   let cur = null; let pos = {};
@@ -437,7 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('click', e => {
     const p = e.target.closest('[data-play]'); if (p) { play(p.dataset.play); return; }
-    const r = e.target.closest('button.lec-play'); if (r) play(r.closest('.lec').dataset.id);
+    const r = e.target.closest('.lec-play'); if (r) play(r.closest('.lec').dataset.id);
   });
   $('#ap-toggle').addEventListener('click', () => { if (cur) play(cur.dataset.id); });
   $('#ap-back').addEventListener('click', () => { aud.currentTime = Math.max(0, aud.currentTime - 15); });
@@ -465,11 +459,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Library filters and search.
-  const f = { cat: 'all', spk: 'all', q: '' };
+  const f = { cat: 'all', q: '' };
   function filter() {
     let n = 0;
-    all.forEach(r => {
-      const ok = (f.cat === 'all' || r.dataset.cat === f.cat) && (f.spk === 'all' || r.dataset.spk === f.spk) && (!f.q || r.textContent.toLowerCase().includes(f.q));
+    rows.forEach(r => {
+      const ok = (f.cat === 'all' || r.dataset.cat === f.cat) && (!f.q || r.textContent.toLowerCase().includes(f.q));
       r.hidden = !ok; if (ok) n++;
     });
     $('#lec-empty').hidden = n > 0;
@@ -480,12 +474,8 @@ document.addEventListener('DOMContentLoaded', () => {
       f[key] = b.dataset[key]; $$('button', box).forEach(x => x.setAttribute('aria-pressed', String(x === b))); filter();
     });
   }
-  chips($('#lec-cat'), 'cat'); chips($('#lec-spk'), 'spk');
+  chips($('#lec-cat'), 'cat');
   $('#lec-q').addEventListener('input', e => { f.q = e.target.value.trim().toLowerCase(); filter(); });
-  $$('[data-spk-go]').forEach(b => b.addEventListener('click', () => {
-    $('#lec-spk [data-spk="' + b.dataset.spkGo + '"]').click();
-    $('#library').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }));
 });
 
 // Prayer time calculation (ISNA angles, Fajr and Isha at 15°) after the PrayTimes.org method.
