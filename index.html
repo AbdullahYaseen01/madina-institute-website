@@ -1842,4 +1842,57 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   });
 })();
 </script>
-</body></html>
+<script id="home-pt">(()=>{// Prayer time calculation (ISNA angles, Fajr and Isha at 15°) after the PrayTimes.org method.
+// Returns UTC hours for one date; callers format them in the masjid's time zone.
+const PT = (() => {
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+  function sun(jd) {
+    const D = jd - 2451545, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+    const L = fix(q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g)), 360), e = 23.439 - 0.00000036 * D;
+    const RA = fix(deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15, 24);
+    return { dec: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L)))), eqt: q / 15 - RA };
+  }
+  function times(y, m, d, lat, lng, asrFactor = 1) {
+    const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+    const jd0 = d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045 - 0.5;
+    const noon = t => 12 - sun(jd0 + t / 24).eqt;
+    const ha = (angle, t, dir) => {
+      const s = sun(jd0 + t / 24), p = rad(lat), dd = rad(s.dec);
+      const h = deg(Math.acos((-Math.sin(rad(angle)) - Math.sin(p) * Math.sin(dd)) / (Math.cos(p) * Math.cos(dd)))) / 15;
+      return noon(t) + dir * h;
+    };
+    const asr = t => {
+      const s = sun(jd0 + t / 24), p = rad(lat), dd = rad(s.dec);
+      const ang = -deg(Math.atan(1 / (asrFactor + Math.tan(Math.abs(p - dd)))));
+      return ha(ang, t, 1);
+    };
+    // Start from rough times (local solar hours) and refine twice.
+    let t = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18 };
+    for (let i = 0; i < 2; i++) {
+      t = { fajr: ha(15, t.fajr, -1), sunrise: ha(0.833, t.sunrise, -1), dhuhr: noon(t.dhuhr), asr: asr(t.asr), maghrib: ha(0.833, t.maghrib, 1), isha: ha(15, t.isha, 1) };
+    }
+    const out = {};
+    for (const k in t) out[k] = t[k] - lng / 15; // local solar hours to UTC hours
+    return out;
+  }
+  // Great-circle bearing to the Ka'bah, degrees clockwise from true north.
+  function qibla(lat, lng) {
+    const k = [rad(21.4225), rad(39.8262)], p = rad(lat), dl = k[1] - rad(lng);
+    return fix(deg(Math.atan2(Math.sin(dl), Math.cos(p) * Math.tan(k[0]) - Math.sin(p) * Math.cos(dl))), 360);
+  }
+  return { times, qibla };
+})();
+if (typeof module !== 'undefined') module.exports = PT;
+
+const tz='America/Toronto',lat=43.43599,lng=-79.69936,keys=['fajr','dhuhr','asr','maghrib','isha'];
+const cells=[...document.querySelectorAll('#prayers .prayer-time')],label=document.querySelector('#prayers .sample');if(cells.length!==5||typeof PT==='undefined')return;
+const parts=d=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d).filter(p=>p.type!=='literal').map(p=>[p.type,+p.value]));
+const fmt=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true});
+let asr=1;try{asr=Number(localStorage.getItem('madina.asr'))||1}catch(_){}
+const times=(y,m,d)=>{const t=PT.times(y,m,d,lat,lng,asr),b=Date.UTC(y,m-1,d);return keys.map(k=>new Date(b+Math.round(t[k]*60)*60000))};
+function render(){const now=new Date(),p=parts(now);let t=times(p.year,p.month,p.day),next=t.findIndex(x=>x>now),when='Today';
+if(next<0){const n=new Date(Date.UTC(p.year,p.month-1,p.day+1));t=times(n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate());next=0;when='Tomorrow'}
+cells.forEach((c,i)=>{const [h,ap]=fmt.format(t[i]).split(/\s/);c.querySelector('dd').innerHTML=h+' <small>'+ap+'</small>';c.classList.toggle('highlighted',i===next)});
+if(label)label.textContent=when+' in Oakville'}
+render();setInterval(render,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});})()</script></body></html>
